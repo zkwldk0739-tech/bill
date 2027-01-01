@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="보험료">
+<title>이번 달 보험료</title>
+<style>
+:root{color-scheme:light;--ink:#14213a;--soft:#56627a;--blue:#1b5fe0;--line:#d9dfea;--done:#eef1f6;--sun:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,a.btn,input,select{font:inherit;min-height:48px;border-radius:10px}
+button,a.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
+.main{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:560px;margin:auto;padding:0 16px}
+header{background:var(--sun);padding:16px 0}
+h1{font-size:19px;margin:0}
+#left{font-size:34px;font-weight:800;line-height:1.2}
+#sum{font-size:16px}
+#tip{background:#fff3cd;padding:12px 0;font-size:16px}
+article{padding:14px 0;border-bottom:1.5px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2{font-size:20px;margin:0;overflow-wrap:anywhere}
+.amt{font-size:22px;font-weight:800;white-space:nowrap}
+.acc{color:var(--soft);margin:2px 0 10px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row .btn{grid-column:1/-1}
+.row button{padding:6px 4px;font-size:16px}
+.paid{background:var(--done)}
+.paid .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.paid h2{font-size:18px}
+.paid p{margin:0;color:var(--soft)}
+#empty{padding:36px 0 12px;font-size:19px}
+#add{width:100%;margin:18px 0 40px}
+.edit{border:0;background:none;min-height:44px;color:var(--soft);text-decoration:underline;padding:0 4px;font-size:16px}
+dialog{border:0;border-radius:16px;width:min(480px,calc(100vw - 24px));padding:20px;color:var(--ink);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#14213a99}
+label{display:block;font-weight:700;margin:0 0 12px}
+label input,label select{display:block;width:100%;border:1.5px solid #9aa6ba;padding:8px 12px;margin-top:4px;background:#fff;color:var(--ink);font-size:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#err{color:#b3131b;font-weight:700;margin:0 0 10px}
+#del{width:100%;margin-top:8px;color:#b3131b}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="month"></h1><div id="left"></div><div id="sum"></div></div></header>
+<div id="tip" hidden><div class="wrap" id="tipText"></div></div>
+<main id="list"></main>
+<div class="wrap"><button id="add">+ 보험 추가</button></div>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="form" novalidate autocomplete="off">
+    <h2 id="dlgT" style="margin-bottom:14px"></h2>
+    <label>보험 이름<input id="fName" maxlength="20"></label>
+    <label>은행<select id="fBank"></select></label>
+    <label>가상계좌 번호<input id="fAcc" inputmode="numeric" maxlength="30"></label>
+    <label>금액 (원)<input id="fAmt" inputmode="numeric" maxlength="12"></label>
+    <label>내는 날 (없으면 비워 두기)<input id="fDay" inputmode="numeric" maxlength="2"></label>
+    <p id="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" id="cancel">취소</button><button class="main">저장</button></div>
+    <button type="button" id="del">삭제</button>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const KEY='insurance-v1', $=i=>document.getElementById(i);
+const BANKS=['국민','신한','우리','하나','농협','기업','SC제일','씨티','우체국','새마을','신협','수협','카카오뱅크','케이뱅크','토스뱅크','부산','iM뱅크','경남','광주','전북','제주','산업'];
+const digits=s=>String(s).replace(/\D/g,'');
+const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+let items=[], editing=null, toastT, openT, delArmed=false;
+
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(a)?a:[]}catch{items=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{toast('저장하지 못했어요. 시크릿 모드인지 확인해 주세요.');return false}}
+function toast(m,ms=3500){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
+const tossUrl=x=>'supertoss://send?bank='+encodeURIComponent(x.bank)+'&accountNo='+digits(x.acc)+'&amount='+x.amt;
+
+function draw(){
+  const m=ym(), rest=items.filter(x=>x.paid!==m), add=a=>a.reduce((s,x)=>s+x.amt,0);
+  $('month').textContent=(new Date().getMonth()+1)+'월 보험료';
+  $('left').textContent=!items.length?'아직 없어요':rest.length?'남은 돈 '+won(add(rest)):'다 냈어요';
+  $('sum').textContent=items.length?`${items.length}곳 중 ${items.length-rest.length}곳 냄 · 합계 ${won(add(items))}`:'보험을 추가하면 여기에 합계가 나와요';
+  $('list').innerHTML=items.length?items.map((x,i)=>x.paid===m
+    ?`<article class="paid"><div class="wrap"><div><h2>${esc(x.name)}</h2><p>${won(x.amt)} · 냈음</p></div><button data-a="undo" data-i="${i}">안 냄으로</button></div></article>`
+    :`<article><div class="wrap"><div class="top"><h2>${esc(x.name)}</h2><span class="amt">${won(x.amt)}</span></div>
+      <div class="top"><p class="acc">${esc(x.bank)} ${esc(x.acc)}${x.day?` · 매달 ${x.day}일`:''}</p><button class="edit" data-a="edit" data-i="${i}" aria-label="${esc(x.name)} 수정">수정</button></div>
+      <div class="row"><a class="btn main" data-a="toss" href="${esc(tossUrl(x))}">토스로 보내기</a>
+      <button data-a="acc" data-i="${i}">계좌 복사</button><button data-a="amt" data-i="${i}">금액 복사</button><button data-a="paid" data-i="${i}">냈음</button></div></div></article>`).join('')
+    :'<div class="wrap" id="empty">아래 버튼을 눌러 보험을 하나씩 넣어 주세요. 넣은 내용은 이 휴대폰에만 저장돼요.</div>';
+}
+async function copy(t,msg){
+  try{await navigator.clipboard.writeText(t)}
+  catch{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();if(!ok)return toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요.')}
+  toast(msg)
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a, x=items[b.dataset.i];
+  if(a==='toss'){clearTimeout(openT);openT=setTimeout(()=>{if(!document.hidden)toast('토스가 안 열리면 계좌 복사를 눌러 은행 앱에서 보내 주세요.',6000)},2500)}
+  if(a==='acc')copy(digits(x.acc),'계좌번호를 복사했어요');
+  if(a==='amt')copy(String(x.amt),'금액을 복사했어요');
+  if(a==='paid'){x.paid=ym();save();draw()}
+  if(a==='undo'){x.paid='';save();draw()}
+  if(a==='edit')openForm(+b.dataset.i);
+});
+function openForm(i){
+  editing=i;const x=items[i]||{name:'',bank:'',acc:'',amt:'',day:''};
+  $('dlgT').textContent=i===null?'보험 추가':'보험 수정';
+  $('fName').value=x.name;$('fBank').value=x.bank;$('fAcc').value=x.acc;$('fAmt').value=x.amt?Number(x.amt).toLocaleString('ko-KR'):'';$('fDay').value=x.day||'';
+  $('err').hidden=true;$('del').hidden=i===null;$('del').textContent='삭제';delArmed=false;$('dlg').showModal();
+}
+$('add').onclick=()=>openForm(null);
+$('cancel').onclick=()=>$('dlg').close();
+$('fAmt').oninput=e=>{const d=digits(e.target.value);e.target.value=d?Number(d).toLocaleString('ko-KR'):''};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('fName').value.trim(),bank=$('fBank').value,acc=$('fAcc').value.trim(),amt=Number(digits($('fAmt').value)),d=digits($('fDay').value),day=d?Number(d):'';
+  const bad=!name?'보험 이름을 적어 주세요.':!bank?'은행을 골라 주세요.':digits(acc).length<8||/[^\d\s-]/.test(acc)?'계좌번호를 다시 확인해 주세요.':!(amt>0)?'금액을 적어 주세요.':day!==''&&(day<1||day>31)?'내는 날은 1~31 사이로 적어 주세요.':'';
+  if(bad){$('err').textContent=bad;$('err').hidden=false;return}
+  const x={...(editing===null?{paid:''}:items[editing]),name,bank,acc,amt,day};
+  if(editing===null)items.push(x);else items[editing]=x;
+  if(save()){$('dlg').close();toast('저장했어요')}
+  draw();navigator.storage?.persist?.().catch(()=>{});
+};
+$('del').onclick=()=>{
+  if(!delArmed){delArmed=true;$('del').textContent='한 번 더 누르면 삭제돼요';return}
+  items.splice(editing,1);save();$('dlg').close();draw();
+};
+$('fBank').innerHTML='<option value="">은행 고르기</option>'+BANKS.map(b=>`<option>${b}</option>`).join('');
+const ua=navigator.userAgent, ios=/iPhone|iPad/.test(ua), home=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
+const tip=/KAKAOTALK/i.test(ua)?'카톡 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 입력해 주세요.':ios&&!home?'아이폰은 먼저 공유 버튼 → "홈 화면에 추가"를 하고, 그 아이콘으로 열어서 입력해 주세요. 그래야 내용이 안 지워져요.':'';
+if(tip){$('tipText').textContent=tip;$('tip').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT)}else if(!$('dlg').open){load();draw()}});
+load();draw();
+}
+</script>
+</body>
+</html>
