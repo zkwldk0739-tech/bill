@@ -29,7 +29,6 @@ main{flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin
 article{flex:1 0 auto;max-height:150px;min-height:117px;display:flex;flex-direction:column;gap:5px;padding:6px 12px;border-bottom:1.5px solid var(--line)}
 .top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2{font-size:20px;margin:0;overflow-wrap:anywhere}
-.late{color:var(--red);font-size:17px;white-space:nowrap}
 .acc{color:var(--soft);font-size:15px;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
 .day{color:var(--soft);font-size:16px;font-weight:400;white-space:nowrap}
 .amt{flex:none;height:48px;padding:0 8px!important;font-size:20px;white-space:nowrap;gap:6px}
@@ -38,7 +37,8 @@ h2{font-size:20px;margin:0;overflow-wrap:anywhere}
 .row .btn,.row button{font-size:20px}
 .paid{flex:none;min-height:60px;background:var(--pale);flex-direction:row;align-items:center;justify-content:space-between}
 .paid p{margin:0;color:var(--soft)}
-.paid button{flex:none;height:48px;background:#fff}
+.un{background:#fff!important;border:2px solid var(--red)!important;color:var(--red)!important}
+.paid button{flex:none;height:48px;font-size:18px}
 #empty{padding:28px 16px;font-size:20px;line-height:1.5;margin:0}
 #first{margin:0 16px;height:64px;font-size:20px}
 dialog{border:0;border-radius:18px;width:min(480px,calc(100vw - 16px));padding:8px 16px 16px;color:var(--ink);max-height:96vh;max-height:96dvh;overflow:auto}
@@ -48,9 +48,14 @@ dialog::backdrop{background:#1d2b2599}
 .x{flex:none;width:56px;height:56px;margin-right:-8px;border:0;background:none;color:var(--ink);font-size:30px;font-weight:400;line-height:1}
 label{display:block;font-weight:700;margin:0 0 10px}
 input,select{display:block;width:100%;height:60px;border:2px solid var(--edge);padding:0 14px;margin-top:4px;background:#fff;color:var(--ink);font-size:20px}
+select{appearance:none;-webkit-appearance:none;padding-right:60px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8l8 8 8-8'/%3E%3C/svg%3E") no-repeat right 14px center/32px}
 #aAmt{height:72px;font-size:32px;font-weight:800;text-align:right}
 .big{width:100%;height:64px;font-size:20px;margin-top:8px}
 .err{color:var(--red);font-weight:700;margin:0 0 6px}
+#ask p{font-size:22px;font-weight:800;line-height:1.4;margin:14px 0 8px}
+#ask .big{min-height:68px;height:auto;padding:8px 10px}
+#askNext{flex-direction:column;font-size:22px}
+#askNext small{font-size:17px;font-weight:400}
 #del{color:var(--red);border-color:#e3b5b7;background:#fff}
 #toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:16px;text-align:center;font-size:18px}
 </style>
@@ -83,52 +88,68 @@ input,select{display:block;width:100%;height:60px;border:2px solid var(--edge);p
     <button type="button" id="del" class="big">삭제</button>
   </form>
 </dialog>
+<dialog id="ask" aria-labelledby="askT">
+  <p id="askT"></p>
+  <a id="askNext" class="btn main big"><span>네, 다음 보내기</span><small id="askN"></small></a>
+  <button type="button" id="askYes" class="big"></button>
+  <button type="button" id="askNo" class="big un">아니요, 아직 안 보냈어요</button>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
 {
-const KEY='insurance-v1', $=i=>document.getElementById(i);
+const KEY='insurance-v1', ASK='insurance-ask', $=i=>document.getElementById(i);
 const BANKS=['국민','신한','우리','하나','농협','기업','SC제일','씨티','우체국','새마을','신협','수협','카카오뱅크','케이뱅크','토스뱅크','부산','iM뱅크','경남','광주','전북','제주','산업'];
 const digits=s=>String(s).replace(/\D/g,'');
 const comma=n=>Number(n).toLocaleString('ko-KR');
 const won=n=>comma(n)+'원';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ym=(back=0)=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-back,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-let items=[], cur=null, toastT, openT, delArmed=false;
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+let items=[], cur=null, sent=null, toastT, openT, delArmed=false;
 
-// since = 처음 넣은 달. 그 전 달은 밀린 것으로 보지 않음
-function load(){
-  try{const a=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(a)?a:[]}catch{items=[]}
-  if(items.some(x=>!x.since)){items.forEach(x=>x.since=x.since||x.paid||ym());save()}
-}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(a)?a:[]}catch{items=[]}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{toast('저장하지 못했어요. 시크릿 모드인지 확인해 주세요.');return false}}
 function toast(m,ms=3500){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 const tossUrl=x=>'supertoss://send?bank='+encodeURIComponent(x.bank)+'&accountNo='+digits(x.acc)+'&amount='+x.amt;
-const isLate=x=>x.since<=ym(1)&&(x.paid||'')<ym(1);
+
+// 토스로 보낸 보험을 기억해 두었다가, 돌아오면 입금했는지 물어봄
+function remember(x){try{x?localStorage.setItem(ASK,JSON.stringify(x)):localStorage.removeItem(ASK)}catch{}}
+function goToss(x){
+  sent={name:x.name,acc:x.acc,m:ym(),t:Date.now()};remember(sent);clearTimeout(openT);
+  openT=setTimeout(()=>{if(!document.hidden){remember(null);toast('토스가 안 열리면 한 번 더 눌러 주세요.',5000)}},2500);
+}
+function nextOf(i){for(let k=1;k<items.length;k++){const x=items[(i+k)%items.length];if(x.paid!==ym())return x}return null}
+function askPaid(){
+  let p=null;try{p=JSON.parse(localStorage.getItem(ASK))}catch{}
+  if(!p||document.querySelector('dialog[open]'))return;
+  const i=items.findIndex(x=>x.name===p.name&&x.acc===p.acc);
+  if(i<0||p.m!==ym()||items[i].paid===ym())return remember(null);
+  cur=i;const n=nextOf(i);
+  $('askT').textContent=`${items[i].name} ${won(items[i].amt)}, 입금하셨어요?`;
+  $('askNext').hidden=!n;
+  if(n){$('askNext').href=tossUrl(n);$('askN').textContent=`다음: ${n.name} ${won(n.amt)}`}
+  $('askYes').textContent=n?'네, 오늘은 여기까지':'네, 입금완료';$('askYes').classList.toggle('main',!n);
+  $('ask').showModal();
+}
 
 function draw(){
   const m=ym(), rest=items.filter(x=>x.paid!==m);
-  $('left').textContent=!items.length?'':rest.length?'남은 돈 '+won(rest.reduce((s,x)=>s+x.amt,0)):'다 냈어요';
+  $('left').textContent=!items.length?'':rest.length?'남은 돈 '+won(rest.reduce((s,x)=>s+x.amt,0)):'모두 입금완료';
   $('list').innerHTML=items.length?items.map((x,i)=>x.paid===m
-    ?`<article class="paid"><div><h2>${esc(x.name)}</h2><p>${won(x.amt)} · 냈음</p></div><button data-a="undo" data-i="${i}">안 냄으로</button></article>`
-    :`<article><div class="top"><div><h2>${esc(x.name)}${isLate(x)?' <span class="late">밀림</span>':x.day?` <span class="day">${x.day}일</span>`:''}</h2><p class="acc">${esc(x.bank.replace('뱅크',''))} ${esc(digits(x.acc))}</p></div>
+    ?`<article class="paid"><div><h2>${esc(x.name)}</h2><p>${won(x.amt)}</p></div><button class="main" data-a="undo" data-i="${i}" aria-label="${esc(x.name)} 입금완료, 누르면 미입금으로 바뀜">✓ 입금완료</button></article>`
+    :`<article><div class="top"><div><h2>${esc(x.name)}${x.day?` <span class="day">${x.day}일</span>`:''}</h2><p class="acc">${esc(x.bank.replace('뱅크',''))} ${esc(digits(x.acc))}</p></div>
       <button class="amt" data-a="amt" data-i="${i}" aria-label="${esc(x.name)} 금액 ${won(x.amt)} 변경">${won(x.amt)} <small>변경</small></button></div>
-      <div class="row"><a class="btn main" data-a="toss" data-i="${i}" href="${esc(tossUrl(x))}">토스로 보내기</a><button data-a="paid" data-i="${i}">냈음</button></div></article>`).join('')
+      <div class="row"><a class="btn main" data-a="toss" data-i="${i}" href="${esc(tossUrl(x))}">토스로 보내기</a><button class="un" data-a="paid" data-i="${i}" aria-label="${esc(x.name)} 미입금, 누르면 입금완료로 바뀜">미입금</button></div></article>`).join('')
     :'<p id="empty">보험을 하나씩 넣어 주세요.<br>넣은 내용은 이 휴대폰에만 저장돼요.</p><button id="first" class="main" data-a="add">보험 추가</button>';
 }
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a, x=items[b.dataset.i];
   if(a==='add')openForm(null);
-  if(a==='toss'){clearTimeout(openT);openT=setTimeout(()=>{if(!document.hidden)toast('토스가 안 열리면 한 번 더 눌러 주세요.',5000)},2500)}
+  if(a==='toss')goToss(x);
   if(a==='amt')openAmt(+b.dataset.i);
-  if(a==='paid'){
-    // 밀린 게 있으면 밀린 것부터 냄 처리하고, 이번에 낼 것은 남겨 둠
-    if(isLate(x)){x.paid=ym(1);toast('밀린 것을 냈어요. 이번에 낼 것도 남아 있어요.',5000)}
-    else{x.was=x.paid;x.paid=ym()}
-    save();draw();
-  }
-  if(a==='undo'){x.paid=x.was||'';save();draw()}
+  if(a==='paid'){x.paid=ym();save();draw()}
+  if(a==='undo'){x.paid='';save();draw()}
 });
 function openAmt(i){
   cur=i;const x=items[i];
@@ -159,11 +180,16 @@ $('form').onsubmit=e=>{
   const isNew=cur===null, name=$('fName').value.trim(),bank=$('fBank').value,acc=$('fAcc').value.trim(),amt=isNew?Number(digits($('fAmt').value)):items[cur].amt,d=digits($('fDay').value),day=d?Number(d):'';
   const bad=!name?'보험 이름을 적어 주세요.':!bank?'은행을 골라 주세요.':digits(acc).length<8||/[^\d\s-]/.test(acc)?'계좌번호를 다시 확인해 주세요.':!(amt>0)?'금액을 적어 주세요.':day!==''&&(day<1||day>31)?'내는 날은 1~31 사이로 적어 주세요.':'';
   if(bad){$('err').textContent=bad;$('err').hidden=false;$('err').scrollIntoView({block:'nearest'});return}
-  const x={...(isNew?{paid:'',since:ym()}:items[cur]),name,bank,acc,amt,day};
+  const x={...(isNew?{paid:''}:items[cur]),name,bank,acc,amt,day};
   if(isNew)items.push(x);else items[cur]=x;
   if(save()){$('dlg').close();toast('저장했어요')}
   draw();navigator.storage?.persist?.().catch(()=>{});
 };
+function done(){items[cur].paid=ym();save();remember(null);draw()}
+$('askNext').onclick=()=>{const n=nextOf(cur);done();goToss(n);$('ask').close()};
+$('askYes').onclick=()=>{done();$('ask').close()};
+$('askNo').onclick=()=>{remember(null);$('ask').close()};
+$('ask').oncancel=()=>remember(null);
 $('del').onclick=()=>{
   if(!delArmed){delArmed=true;$('del').textContent='한 번 더 누르면 삭제돼요';return}
   items.splice(cur,1);save();$('dlg').close();draw();
@@ -172,8 +198,8 @@ $('fBank').innerHTML='<option value="">은행 고르기</option>'+BANKS.map(b=>`
 const ua=navigator.userAgent, ios=/iPhone|iPad/.test(ua), home=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 const tip=/KAKAOTALK/i.test(ua)?'카톡 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 입력해 주세요.':ios&&!home?'아이폰은 먼저 공유 버튼 → "홈 화면에 추가"를 하고, 그 아이콘으로 열어서 입력해 주세요. 그래야 내용이 안 지워져요.':'';
 if(tip){$('tip').textContent=tip;$('tip').hidden=false}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT)}else if(!document.querySelector('dialog[open]')){load();draw()}});
-load();draw();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT);if(sent&&Date.now()-sent.t<120000)remember(sent);sent=null}else if(!document.querySelector('dialog[open]')){load();draw();askPaid()}});
+load();draw();askPaid();
 }
 </script>
 </body>
