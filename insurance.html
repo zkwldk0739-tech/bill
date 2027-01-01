@@ -6,67 +6,81 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#3a7a5c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="보험료">
-<title>이번 달 보험료</title>
+<title>보험료</title>
 <style>
-:root{color-scheme:light;--ink:#14213a;--soft:#56627a;--blue:#1b5fe0;--line:#d9dfea;--done:#eef1f6;--sun:#ffd84a}
+:root{color-scheme:light;--ink:#1d2b25;--soft:#4f6058;--green:#3a7a5c;--pale:#f0f7f3;--edge:#8fc3a8;--line:#d5e2db;--red:#b3131b}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
-button,a.btn,input,select{font:inherit;min-height:48px;border-radius:10px}
-button,a.btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 12px;font-weight:700;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center}
-.main{background:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:var(--ink);font:17px/1.3 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+button,a.btn,input,select{font:inherit;border-radius:12px}
+button,a.btn{border:1.5px solid var(--edge);background:var(--pale);color:var(--green);padding:0 10px;font-weight:800;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation}
+.main{background:var(--green)!important;border-color:var(--green)!important;color:#fff!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.wrap{max-width:560px;margin:auto;padding:0 16px}
-header{background:var(--sun);padding:16px 0}
-h1{font-size:19px;margin:0}
-#left{font-size:34px;font-weight:800;line-height:1.2}
-#sum{font-size:16px}
-#tip{background:#fff3cd;padding:12px 0;font-size:16px}
-article{padding:14px 0;border-bottom:1.5px solid var(--line)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+header{flex:none;background:var(--green);color:#fff;display:flex;align-items:center;gap:10px;padding:0 4px 0 16px;height:50px}
+h1{font-size:18px;margin:0;white-space:nowrap}
+#left{flex:1;font-size:22px;font-weight:800;white-space:nowrap}
+#add{border:0;background:none;color:#fff;font-size:34px;font-weight:400;width:52px;height:50px;line-height:1}
+#tip{flex:none;background:#fff3cd;padding:10px 16px;font-size:16px}
+main{flex:1;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto}
+article{flex:1 0 auto;max-height:150px;min-height:117px;display:flex;flex-direction:column;gap:5px;padding:6px 12px;border-bottom:1.5px solid var(--line)}
+.top{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2{font-size:20px;margin:0;overflow-wrap:anywhere}
-.amt{font-size:22px;font-weight:800;white-space:nowrap}
-.acc{color:var(--soft);margin:2px 0 10px;overflow-wrap:anywhere}
-.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.row .btn{grid-column:1/-1}
-.row button{padding:6px 4px;font-size:16px}
-.paid{background:var(--done)}
-.paid .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.paid h2{font-size:18px}
+.late{color:var(--red);font-size:17px;white-space:nowrap}
+.acc{color:var(--soft);font-size:15px;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
+.day{color:var(--soft);font-size:16px;font-weight:400;white-space:nowrap}
+.amt{flex:none;height:48px;padding:0 8px!important;font-size:20px;white-space:nowrap;gap:6px}
+.amt small{font-size:16px}
+.row{flex:1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;min-height:52px}
+.row .btn,.row button{font-size:20px}
+.paid{flex:none;min-height:60px;background:var(--pale);flex-direction:row;align-items:center;justify-content:space-between}
 .paid p{margin:0;color:var(--soft)}
-#empty{padding:36px 0 12px;font-size:19px}
-#add{width:100%;margin:18px 0 40px}
-.edit{border:0;background:none;min-height:44px;color:var(--soft);text-decoration:underline;padding:0 4px;font-size:16px}
-dialog{border:0;border-radius:16px;width:min(480px,calc(100vw - 24px));padding:20px;color:var(--ink);max-height:92vh;overflow:auto}
-dialog::backdrop{background:#14213a99}
-label{display:block;font-weight:700;margin:0 0 12px}
-label input,label select{display:block;width:100%;border:1.5px solid #9aa6ba;padding:8px 12px;margin-top:4px;background:#fff;color:var(--ink);font-size:18px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#err{color:#b3131b;font-weight:700;margin:0 0 10px}
-#del{width:100%;margin-top:8px;color:#b3131b}
-#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;text-align:center}
+.paid button{flex:none;height:48px;background:#fff}
+#empty{padding:28px 16px;font-size:20px;line-height:1.5;margin:0}
+#first{margin:0 16px;height:64px;font-size:20px}
+dialog{border:0;border-radius:18px;width:min(480px,calc(100vw - 16px));padding:8px 16px 16px;color:var(--ink);max-height:96vh;max-height:96dvh;overflow:auto}
+dialog::backdrop{background:#1d2b2599}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.head h2{font-size:22px}
+.x{flex:none;width:56px;height:56px;margin-right:-8px;border:0;background:none;color:var(--ink);font-size:30px;font-weight:400;line-height:1}
+label{display:block;font-weight:700;margin:0 0 10px}
+input,select{display:block;width:100%;height:60px;border:2px solid var(--edge);padding:0 14px;margin-top:4px;background:#fff;color:var(--ink);font-size:20px}
+#aAmt{height:72px;font-size:32px;font-weight:800;text-align:right}
+.big{width:100%;height:64px;font-size:20px;margin-top:8px}
+.err{color:var(--red);font-weight:700;margin:0 0 6px}
+#del{color:var(--red);border-color:#e3b5b7;background:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:528px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:16px;text-align:center;font-size:18px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1 id="month"></h1><div id="left"></div><div id="sum"></div></div></header>
-<div id="tip" hidden><div class="wrap" id="tipText"></div></div>
+<header><h1>보험료</h1><div id="left"></div><button id="add" aria-label="보험 추가">+</button></header>
+<div id="tip" hidden></div>
 <main id="list"></main>
-<div class="wrap"><button id="add">+ 보험 추가</button></div>
+
+<dialog id="amtDlg" aria-labelledby="aT">
+  <form id="amtForm" novalidate autocomplete="off">
+    <div class="head"><h2 id="aT"></h2><button type="button" class="x" aria-label="닫기">✕</button></div>
+    <label>금액 (원)<input id="aAmt" inputmode="numeric" maxlength="12"></label>
+    <p id="aErr" class="err" role="alert" hidden></p>
+    <button class="main big">저장</button>
+    <button type="button" id="toEdit" class="big">계좌 수정</button>
+  </form>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dlgT">
   <form id="form" novalidate autocomplete="off">
-    <h2 id="dlgT" style="margin-bottom:14px"></h2>
+    <div class="head"><h2 id="dlgT"></h2><button type="button" class="x" aria-label="닫기">✕</button></div>
     <label>보험 이름<input id="fName" maxlength="20"></label>
     <label>은행<select id="fBank"></select></label>
     <label>가상계좌 번호<input id="fAcc" inputmode="numeric" maxlength="30"></label>
-    <label>금액 (원)<input id="fAmt" inputmode="numeric" maxlength="12"></label>
+    <label id="amtRow">금액 (원)<input id="fAmt" inputmode="numeric" maxlength="12"></label>
     <label>내는 날 (없으면 비워 두기)<input id="fDay" inputmode="numeric" maxlength="2"></label>
-    <p id="err" role="alert" hidden></p>
-    <div class="acts"><button type="button" id="cancel">취소</button><button class="main">저장</button></div>
-    <button type="button" id="del">삭제</button>
+    <p id="err" class="err" role="alert" hidden></p>
+    <button class="main big">저장</button>
+    <button type="button" id="del" class="big">삭제</button>
   </form>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -76,72 +90,89 @@ label input,label select{display:block;width:100%;border:1.5px solid #9aa6ba;pad
 const KEY='insurance-v1', $=i=>document.getElementById(i);
 const BANKS=['국민','신한','우리','하나','농협','기업','SC제일','씨티','우체국','새마을','신협','수협','카카오뱅크','케이뱅크','토스뱅크','부산','iM뱅크','경남','광주','전북','제주','산업'];
 const digits=s=>String(s).replace(/\D/g,'');
-const won=n=>Number(n).toLocaleString('ko-KR')+'원';
+const comma=n=>Number(n).toLocaleString('ko-KR');
+const won=n=>comma(n)+'원';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const ym=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-let items=[], editing=null, toastT, openT, delArmed=false;
+const ym=(back=0)=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-back,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+let items=[], cur=null, toastT, openT, delArmed=false;
 
-function load(){try{const a=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(a)?a:[]}catch{items=[]}}
+// since = 처음 넣은 달. 그 전 달은 밀린 것으로 보지 않음
+function load(){
+  try{const a=JSON.parse(localStorage.getItem(KEY));items=Array.isArray(a)?a:[]}catch{items=[]}
+  if(items.some(x=>!x.since)){items.forEach(x=>x.since=x.since||x.paid||ym());save()}
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch{toast('저장하지 못했어요. 시크릿 모드인지 확인해 주세요.');return false}}
 function toast(m,ms=3500){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms)}
 const tossUrl=x=>'supertoss://send?bank='+encodeURIComponent(x.bank)+'&accountNo='+digits(x.acc)+'&amount='+x.amt;
+const isLate=x=>x.since<=ym(1)&&(x.paid||'')<ym(1);
 
 function draw(){
-  const m=ym(), rest=items.filter(x=>x.paid!==m), add=a=>a.reduce((s,x)=>s+x.amt,0);
-  $('month').textContent=(new Date().getMonth()+1)+'월 보험료';
-  $('left').textContent=!items.length?'아직 없어요':rest.length?'남은 돈 '+won(add(rest)):'다 냈어요';
-  $('sum').textContent=items.length?`${items.length}곳 중 ${items.length-rest.length}곳 냄 · 합계 ${won(add(items))}`:'보험을 추가하면 여기에 합계가 나와요';
+  const m=ym(), rest=items.filter(x=>x.paid!==m);
+  $('left').textContent=!items.length?'':rest.length?'남은 돈 '+won(rest.reduce((s,x)=>s+x.amt,0)):'다 냈어요';
   $('list').innerHTML=items.length?items.map((x,i)=>x.paid===m
-    ?`<article class="paid"><div class="wrap"><div><h2>${esc(x.name)}</h2><p>${won(x.amt)} · 냈음</p></div><button data-a="undo" data-i="${i}">안 냄으로</button></div></article>`
-    :`<article><div class="wrap"><div class="top"><h2>${esc(x.name)}</h2><span class="amt">${won(x.amt)}</span></div>
-      <div class="top"><p class="acc">${esc(x.bank)} ${esc(x.acc)}${x.day?` · 매달 ${x.day}일`:''}</p><button class="edit" data-a="edit" data-i="${i}" aria-label="${esc(x.name)} 수정">수정</button></div>
-      <div class="row"><a class="btn main" data-a="toss" href="${esc(tossUrl(x))}">토스로 보내기</a>
-      <button data-a="acc" data-i="${i}">계좌 복사</button><button data-a="amt" data-i="${i}">금액 복사</button><button data-a="paid" data-i="${i}">냈음</button></div></div></article>`).join('')
-    :'<div class="wrap" id="empty">아래 버튼을 눌러 보험을 하나씩 넣어 주세요. 넣은 내용은 이 휴대폰에만 저장돼요.</div>';
-}
-async function copy(t,msg){
-  try{await navigator.clipboard.writeText(t)}
-  catch{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();if(!ok)return toast('복사하지 못했어요. 번호를 길게 눌러 복사해 주세요.')}
-  toast(msg)
+    ?`<article class="paid"><div><h2>${esc(x.name)}</h2><p>${won(x.amt)} · 냈음</p></div><button data-a="undo" data-i="${i}">안 냄으로</button></article>`
+    :`<article><div class="top"><div><h2>${esc(x.name)}${isLate(x)?' <span class="late">밀림</span>':x.day?` <span class="day">${x.day}일</span>`:''}</h2><p class="acc">${esc(x.bank.replace('뱅크',''))} ${esc(digits(x.acc))}</p></div>
+      <button class="amt" data-a="amt" data-i="${i}" aria-label="${esc(x.name)} 금액 ${won(x.amt)} 변경">${won(x.amt)} <small>변경</small></button></div>
+      <div class="row"><a class="btn main" data-a="toss" data-i="${i}" href="${esc(tossUrl(x))}">토스로 보내기</a><button data-a="paid" data-i="${i}">냈음</button></div></article>`).join('')
+    :'<p id="empty">보험을 하나씩 넣어 주세요.<br>넣은 내용은 이 휴대폰에만 저장돼요.</p><button id="first" class="main" data-a="add">보험 추가</button>';
 }
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a, x=items[b.dataset.i];
-  if(a==='toss'){clearTimeout(openT);openT=setTimeout(()=>{if(!document.hidden)toast('토스가 안 열리면 계좌 복사를 눌러 은행 앱에서 보내 주세요.',6000)},2500)}
-  if(a==='acc')copy(digits(x.acc),'계좌번호를 복사했어요');
-  if(a==='amt')copy(String(x.amt),'금액을 복사했어요');
-  if(a==='paid'){x.paid=ym();save();draw()}
-  if(a==='undo'){x.paid='';save();draw()}
-  if(a==='edit')openForm(+b.dataset.i);
+  if(a==='add')openForm(null);
+  if(a==='toss'){clearTimeout(openT);openT=setTimeout(()=>{if(!document.hidden)toast('토스가 안 열리면 한 번 더 눌러 주세요.',5000)},2500)}
+  if(a==='amt')openAmt(+b.dataset.i);
+  if(a==='paid'){
+    // 밀린 게 있으면 밀린 것부터 냄 처리하고, 이번에 낼 것은 남겨 둠
+    if(isLate(x)){x.paid=ym(1);toast('밀린 것을 냈어요. 이번에 낼 것도 남아 있어요.',5000)}
+    else{x.was=x.paid;x.paid=ym()}
+    save();draw();
+  }
+  if(a==='undo'){x.paid=x.was||'';save();draw()}
 });
+function openAmt(i){
+  cur=i;const x=items[i];
+  $('aT').textContent=x.name;$('aAmt').value=comma(x.amt);$('aErr').hidden=true;$('amtDlg').showModal();
+  $('aAmt').focus();$('aAmt').select();
+}
 function openForm(i){
-  editing=i;const x=items[i]||{name:'',bank:'',acc:'',amt:'',day:''};
-  $('dlgT').textContent=i===null?'보험 추가':'보험 수정';
-  $('fName').value=x.name;$('fBank').value=x.bank;$('fAcc').value=x.acc;$('fAmt').value=x.amt?Number(x.amt).toLocaleString('ko-KR'):'';$('fDay').value=x.day||'';
-  $('err').hidden=true;$('del').hidden=i===null;$('del').textContent='삭제';delArmed=false;$('dlg').showModal();
+  cur=i;const x=items[i]||{name:'',bank:'',acc:'',day:''};
+  $('dlgT').textContent=i===null?'보험 추가':'계좌 수정';
+  $('fName').value=x.name;$('fBank').value=x.bank;$('fAcc').value=x.acc;$('fAmt').value='';$('fDay').value=x.day||'';
+  $('amtRow').hidden=i!==null;$('err').hidden=true;$('del').hidden=i===null;$('del').textContent='삭제';delArmed=false;
+  $('dlg').showModal();$('dlg').scrollTop=0;
 }
 $('add').onclick=()=>openForm(null);
-$('cancel').onclick=()=>$('dlg').close();
-$('fAmt').oninput=e=>{const d=digits(e.target.value);e.target.value=d?Number(d).toLocaleString('ko-KR'):''};
+$('toEdit').onclick=()=>{$('amtDlg').close();openForm(cur)};
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+for(const id of ['aAmt','fAmt'])$(id).oninput=e=>{const d=digits(e.target.value);e.target.value=d?comma(d):''};
+$('amtForm').onsubmit=e=>{
+  e.preventDefault();
+  const amt=Number(digits($('aAmt').value));
+  if(!(amt>0)){$('aErr').textContent='금액을 적어 주세요.';$('aErr').hidden=false;return}
+  items[cur].amt=amt;
+  if(save()){$('amtDlg').close();toast(won(amt)+'으로 바꿨어요')}
+  draw();
+};
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const name=$('fName').value.trim(),bank=$('fBank').value,acc=$('fAcc').value.trim(),amt=Number(digits($('fAmt').value)),d=digits($('fDay').value),day=d?Number(d):'';
+  const isNew=cur===null, name=$('fName').value.trim(),bank=$('fBank').value,acc=$('fAcc').value.trim(),amt=isNew?Number(digits($('fAmt').value)):items[cur].amt,d=digits($('fDay').value),day=d?Number(d):'';
   const bad=!name?'보험 이름을 적어 주세요.':!bank?'은행을 골라 주세요.':digits(acc).length<8||/[^\d\s-]/.test(acc)?'계좌번호를 다시 확인해 주세요.':!(amt>0)?'금액을 적어 주세요.':day!==''&&(day<1||day>31)?'내는 날은 1~31 사이로 적어 주세요.':'';
-  if(bad){$('err').textContent=bad;$('err').hidden=false;return}
-  const x={...(editing===null?{paid:''}:items[editing]),name,bank,acc,amt,day};
-  if(editing===null)items.push(x);else items[editing]=x;
+  if(bad){$('err').textContent=bad;$('err').hidden=false;$('err').scrollIntoView({block:'nearest'});return}
+  const x={...(isNew?{paid:'',since:ym()}:items[cur]),name,bank,acc,amt,day};
+  if(isNew)items.push(x);else items[cur]=x;
   if(save()){$('dlg').close();toast('저장했어요')}
   draw();navigator.storage?.persist?.().catch(()=>{});
 };
 $('del').onclick=()=>{
   if(!delArmed){delArmed=true;$('del').textContent='한 번 더 누르면 삭제돼요';return}
-  items.splice(editing,1);save();$('dlg').close();draw();
+  items.splice(cur,1);save();$('dlg').close();draw();
 };
 $('fBank').innerHTML='<option value="">은행 고르기</option>'+BANKS.map(b=>`<option>${b}</option>`).join('');
 const ua=navigator.userAgent, ios=/iPhone|iPad/.test(ua), home=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 const tip=/KAKAOTALK/i.test(ua)?'카톡 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 입력해 주세요.':ios&&!home?'아이폰은 먼저 공유 버튼 → "홈 화면에 추가"를 하고, 그 아이콘으로 열어서 입력해 주세요. 그래야 내용이 안 지워져요.':'';
-if(tip){$('tipText').textContent=tip;$('tip').hidden=false}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT)}else if(!$('dlg').open){load();draw()}});
+if(tip){$('tip').textContent=tip;$('tip').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT)}else if(!document.querySelector('dialog[open]')){load();draw()}});
 load();draw();
 }
 </script>
