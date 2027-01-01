@@ -41,7 +41,7 @@ h2{font-size:20px;margin:0;overflow-wrap:anywhere}
 .paid button{flex:none;height:48px;font-size:18px}
 #empty{padding:28px 16px;font-size:20px;line-height:1.5;margin:0}
 #first{margin:0 16px;height:64px;font-size:20px}
-dialog{border:0;border-radius:18px;width:min(480px,calc(100vw - 16px));padding:8px 16px 16px;color:var(--ink);max-height:96vh;max-height:96dvh;overflow:auto}
+dialog{border:0;border-radius:18px;width:min(480px,calc(100vw - 16px));padding:8px 16px 16px;color:var(--ink);max-height:calc(var(--vv,96vh) - 16px);overflow:auto;margin:8px auto auto}
 dialog::backdrop{background:#1d2b2599}
 .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .head h2{font-size:22px}
@@ -52,6 +52,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:60px;background:#ff
 #aAmt{height:72px;font-size:32px;font-weight:800;text-align:right}
 .big{width:100%;height:64px;font-size:20px;margin-top:8px}
 .err{color:var(--red);font-weight:700;margin:0 0 6px}
+#ask{margin:auto}
 #ask p{font-size:22px;font-weight:800;line-height:1.4;margin:14px 0 8px}
 #ask .big{min-height:68px;height:auto;padding:8px 10px}
 #askNext{flex-direction:column;font-size:22px}
@@ -198,6 +199,9 @@ $('fBank').innerHTML='<option value="">은행 고르기</option>'+BANKS.map(b=>`
 const ua=navigator.userAgent, ios=/iPhone|iPad/.test(ua), home=navigator.standalone||matchMedia('(display-mode:standalone)').matches;
 const tip=/KAKAOTALK/i.test(ua)?'카톡 안에서 열려 있어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 입력해 주세요.':ios&&!home?'아이폰은 먼저 공유 버튼 → "홈 화면에 추가"를 하고, 그 아이콘으로 열어서 입력해 주세요. 그래야 내용이 안 지워져요.':'';
 if(tip){$('tip').textContent=tip;$('tip').hidden=false}
+// 숫자판이 뜨면 보이는 높이에 맞춰 창을 줄임
+const vv=window.visualViewport, fit=()=>document.documentElement.style.setProperty('--vv',vv.height+'px');
+if(vv){vv.addEventListener('resize',fit);fit()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(openT);if(sent&&Date.now()-sent.t<120000)remember(sent);sent=null}else if(!document.querySelector('dialog[open]')){load();draw();askPaid()}});
 load();draw();askPaid();
 }
